@@ -29,6 +29,11 @@ use mod_api::{
 
 pub const NAMESPACE: &str = "grief_protection";
 
+/// The listener priority of the hooks that refuse what a player does in a claim: above the default (0), so the
+/// refusal comes before another mod takes the event for itself. Carry, for example, takes a sneaking right click on
+/// a chest and picks the chest up: when it heard the click first, the claim was never asked.
+const FIRST: i32 = 1000;
+
 #[derive(Default)]
 pub struct Mod;
 
@@ -73,10 +78,12 @@ impl Hooks for Mod {
         game::changed_dimension(event.player);
     }
 
+    #[listener(priority = FIRST)]
     fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
         protect::refuse_build(host, event.pos, &mut event.cancelled)
     }
 
+    #[listener(priority = FIRST)]
     fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         match event.placer.and_then(|placer| placer.uuid(host)) {
@@ -88,6 +95,7 @@ impl Hooks for Mod {
     /// A click with the claim tool, and a click that uses what the player may not use, are refused. After a refused
     /// click of the main hand, the client clicks the same block with the off hand: it is checked too, and the off
     /// hand's click after the claim tool's is refused, so that the game does not send the clicked block back.
+    #[listener(priority = FIRST)]
     fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
         let HostSide::Server(host) = host else {
             return Flow::Continue;
@@ -119,10 +127,12 @@ impl Hooks for Mod {
         Flow::Cancel
     }
 
+    #[listener(priority = FIRST)]
     fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
         protect::refuse_hit(host, event.kind, event.pos, &mut event.cancelled)
     }
 
+    #[listener(priority = FIRST)]
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
@@ -131,6 +141,7 @@ impl Hooks for Mod {
         protect::refuse_use(host, player, event.entity, event.kind).then_some(InteractionResult::Fail)
     }
 
+    #[listener(priority = FIRST)]
     fn entity_interact_specific(&self, host: &mut dyn ServerHost, event: &mut EntityInteractSpecificEvent<'_>) -> Flow {
         let Some(player) = host.players().acting_player().map(|p| p.uuid()) else {
             return Flow::Continue;
@@ -139,10 +150,12 @@ impl Hooks for Mod {
         protect::cancel(refuse, &mut event.cancelled)
     }
 
+    #[listener(priority = FIRST)]
     fn bucket_empty(&self, host: &mut dyn ServerHost, event: &mut BucketEmptyEvent<'_>) -> Flow {
         protect::refuse_build_by(host, event.player, event.pos, &mut event.cancelled)
     }
 
+    #[listener(priority = FIRST)]
     fn fill_bucket(&self, host: &mut dyn ServerHost, event: &mut FillBucketEvent<'_>) -> Flow {
         protect::refuse_acting_build(host, event.pos, &mut event.cancelled)
     }

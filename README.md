@@ -38,8 +38,15 @@ is an entity with the tag `knockout_body`. Its tag `knockout_owner_<uuid>` names
 - A skeleton body (after an hour) opens for everybody, everywhere: the tag `knockout_skeleton`, or a body entity of
   the type `minecraft:skeleton`.
 
-Grief Protection decides at the listener priority 0, before Knockout (-100). When Grief Protection refuses the
+Grief Protection decides at the listener priority 1000, before Knockout (-100). When Grief Protection refuses the
 click, Knockout does not open the body.
+
+## Other mods
+
+The hooks that refuse what a player does in a claim run at the listener priority 1000: before every mod at the
+default priority (0). A refused action does not reach those mods. So [Carry](https://github.com/craftorio/horizon-carry)
+picks up a chest or an animal in a claim only with container trust. Carry asks the game's break path before it takes
+a block without contents and before it leaves a block it puts down: that needs build trust, as every break.
 
 ## Making claims
 
