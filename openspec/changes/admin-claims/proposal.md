@@ -107,6 +107,10 @@ This is the contract for `spawn-core` (its design D8). Grief Protection does not
   chest) holds with Lootr and without it (the owner's answer 2). Without Lootr, the starter chest is shared: the
   first player can take its loot.
 
+- Vanilla spawn protection (`spawn-protection` in `server.properties`, 16 by default) closes every block near the
+  world spawn to players who are not operators, before Grief Protection sees the click. The server of the spawn
+  plaza needs `spawn-protection=0`; the admin claim then does the protection (found in the game check, 2026-12-04).
+
 ## Horizon changes
 
 None needed. One gap has a workaround: a mod command cannot tell `run_command` that it failed
