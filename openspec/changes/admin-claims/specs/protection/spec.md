@@ -27,23 +27,29 @@ A refusal SHALL say that the land belongs to the server.
 - **WHEN** an admin stands in an admin claim and runs `/trust Steve`, and Steve breaks a block in it
 - **THEN** the block breaks
 
-### Requirement: Lootr containers open in an admin claim
+### Requirement: Chests, barrels and Lootr containers open in an admin claim
 
-In an admin claim, a click on a block of the namespace `lootr:` that holds something SHALL need only access trust.
-A vanilla container in an admin claim SHALL still need container trust. In a player's claim, a Lootr container SHALL
-still need container trust.
+In an admin claim, a click on a chest, a trapped chest or a barrel (`minecraft:chest`, `minecraft:trapped_chest`,
+`minecraft:barrel`), or on a block of the namespace `lootr:` that holds something, SHALL need only access trust.
+Every other block that holds something (a furnace, a hopper, a shulker box, a sign, a flower pot...) SHALL still
+need container trust in an admin claim. In a player's claim, these chests, barrels and Lootr containers SHALL still
+need container trust.
 
 #### Scenario: The starter chest with Lootr
 - **WHEN** the server has Lootr, and Steve is not an operator and clicks the `lootr:lootr_chest` in an admin claim
 - **THEN** the chest opens, with Steve's own loot
 
 #### Scenario: A vanilla chest at the spawn
-- **WHEN** Steve is not an operator and clicks a `minecraft:chest` in an admin claim
-- **THEN** the chest does not open
+- **WHEN** Steve is not an operator and clicks a `minecraft:chest` or a `minecraft:barrel` in an admin claim
+- **THEN** it opens, and Steve can take what is in it
+
+#### Scenario: A furnace at the spawn
+- **WHEN** Steve is not an operator and clicks a `minecraft:furnace` in an admin claim
+- **THEN** the furnace does not open
 - **AND** Steve is told that the land belongs to the server
 
-#### Scenario: A Lootr chest in a player's claim
-- **WHEN** Steve has no trust in Alex's claim and clicks a `lootr:lootr_chest` in it
+#### Scenario: A chest in a player's claim
+- **WHEN** Steve has no trust in Alex's claim and clicks a `minecraft:chest` or a `lootr:lootr_chest` in it
 - **THEN** the chest does not open
 
 ### Requirement: Nothing from outside changes an admin claim

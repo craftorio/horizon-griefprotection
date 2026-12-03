@@ -8,9 +8,10 @@
   see an admin claim).
 - [ ] 1.3 `src/claims/index.rs`: find the admin claim of a dimension with exact corners (for "already there").
   Check: a test.
-- [ ] 1.4 `src/kind.rs`: `shared_loot(id)` (the namespace `lootr:`). `src/claims/rules.rs`: the action of a click
-  after the admin-claim rule (a shared-loot container in an admin claim needs access). Check: tests (open in an admin
-  claim, closed in a player's claim, a `minecraft:chest` closed in both).
+- [ ] 1.4 `src/kind.rs`: `public_container(id)` (`minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel`,
+  the namespace `lootr:`). `src/claims/rules.rs`: the action of a click after the admin-claim rule (a public
+  container in an admin claim needs access). Check: tests (a chest, a barrel and a Lootr chest open in an admin
+  claim and closed in a player's claim; a furnace, a sign and a flower pot closed in both).
 - [ ] 1.5 `src/outside.rs` needs no change. Check: a test that water crosses between two admin claims and stops between
   an admin claim and a player's claim.
 - [ ] 1.6 `src/store.rs` needs no change. Check: a test that a file with an admin claim is saved and read back as
@@ -42,11 +43,11 @@
 - [ ] 4.2 `make check` (line limit, fmt, clippy `-D warnings`, tests). `openspec validate --strict`.
 - [ ] 4.3 In game, on a local dedicated server in `../horizon-work/` with Lootr, the WebAssembly build of this mod
   (craftorio-launcher's `make horizon-mods`): the console runs `adminclaim create -32 -32 31 31`; in it, a
-  non-operator opens a door, a gate, a button and a Lootr chest; cannot break, place, open a vanilla chest, edit a
-  sign, hit a sheep or empty a lava bucket; the refusal is in the player's language. An operator builds. The stick,
+  non-operator opens a door, a gate, a button, a Lootr chest, a vanilla chest and a barrel; cannot break, place,
+  open a furnace, edit a sign, hit a sheep or empty a lava bucket; the refusal is in the player's language. An operator builds. The stick,
   `/trustlist`, `/adminclaim list`. A player's `/claim` next to it is refused with `OverlapsServer`. Restart: the
   claim is there; the same `create` again changes nothing. An operator resizes it with the golden shovel and removes
-  it with `/abandonclaim`. Screenshots in `../horizon-work/screenshots/<NN>-gp-admin-claims/`.
+  it with `/abandonclaim`. Screenshots in `../horizon-work/screenshots/92-admin-claims/`.
 - [ ] 4.4 In game, without Lootr and without the Spawn mod: Grief Protection starts, a player's claim works as before,
   `adminclaim` works. Also check that `command_info("adminclaim")` sees the command of this WebAssembly mod: run it
   with the Spawn mod when that is ready, or note it for the Spawn change (its tasks 7.2 and 7.3).

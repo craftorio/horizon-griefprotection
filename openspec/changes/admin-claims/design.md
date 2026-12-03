@@ -18,21 +18,26 @@ so the old version protects it from everybody but admins. So a downgrade is safe
 | Option | Players without trust may | Against |
 |---|---|---|
 | A. Public trust `container` (the spawn plan's first idea) | Doors, buttons, every container, animals, item frames, armor stands, signs, flower pots, cake | A click on a sign is a container action (`src/kind.rs:37-38`), and vanilla opens an unwaxed sign for editing: the rules board could be changed. Every chest and pot of the spawn is open |
-| **B. Access for all, and Lootr containers** | Doors, trapdoors, gates, buttons, levers, pressure plates, beds, bells, note blocks, jukeboxes, repeaters, redstone wire (`src/kind.rs:6-23`); blocks of the namespace `lootr:` with a block entity | A vanilla starter chest (no Lootr) stays closed (open question 2) |
+| B. Access for all, and Lootr containers | Doors, trapdoors, gates, buttons, levers, pressure plates, beds, bells, note blocks, jukeboxes, repeaters, redstone wire (`src/kind.rs:6-23`); blocks of the namespace `lootr:` with a block entity | A vanilla starter chest (no Lootr) stays closed; the owner wants it open (answer 2) |
+| **B2. Access for all, and chests, barrels and Lootr containers** | As B, and also `minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel` | Without Lootr the first player can take the loot of a chest; the owner accepts this (answer 2) |
 | C. A public level per claim, set by the command | Any level | More command, more saved data, more to test; no user for it now |
 
-**Choice: B.** It is exactly what the owner asked for, and it needs no saved data.
+**Choice: B2** (the owner's answers 1 and 2, 2026-12-04). It needs no saved data. Signs, flower pots, cakes, item
+frames, armor stands, animals, the other containers (furnaces, hoppers, droppers, shulker boxes, ender chests...)
+and all building stay closed to players without trust.
 
 How:
 
 - `Claim::trust_of(player)` (`src/claims/mod.rs:71-77`): in an admin claim, a player with no trust there has
   `Trust::Access`. A trusted player keeps their level. The server owner (0) is never a player.
-- `kind::click(id, has_contents)` (`src/kind.rs:28-37`) stays. A new `kind::shared_loot(id)`: whether `id` is in the
-  namespace `lootr:`. Each player gets their own loot from such a block (`../horizon-lootr/src/container.rs:11-14`:
-  `lootr:lootr_chest`, `lootr:lootr_trapped_chest`, `lootr:lootr_barrel`, `lootr:lootr_shulker`). A namespace test
-  also takes a Lootr block that comes later.
-- `rules::allowed` gets the action after this rule: in an admin claim, a container click on a shared-loot block
-  needs only `Action::Access`. The rule is in `src/claims/rules.rs` (a function without the game, tested in
+- `kind::click(id, has_contents)` (`src/kind.rs:28-37`) stays. A new `kind::public_container(id)`: whether `id` is
+  `minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel`, or in the namespace `lootr:`. With Lootr, each
+  player gets their own loot from such a block (`../horizon-lootr/src/container.rs:11-14`: `lootr:lootr_chest`,
+  `lootr:lootr_trapped_chest`, `lootr:lootr_barrel`, `lootr:lootr_shulker`). A namespace test also takes a Lootr
+  block that comes later. The copper chests of the game are not in the list: the owner named chests, trapped chests
+  and barrels; they can be added in one line.
+- `rules::click_action(claim, action, public)` gives the action after this rule: in an admin claim, a container
+  click on a public container needs only `Action::Access`. The rule is in `src/claims/rules.rs` (a function without the game, tested in
   `src/claims/tests.rs`); `protect::refuse_click` (`src/game/protect.rs:62-78`) passes the block id to it.
 - Lootr converts a loot chest when its chunk loads (`../horizon-lootr/src/convert.rs:1-7`), so a player clicks a
   `lootr:` block, not a `minecraft:chest`. Grief Protection's click hook runs at the priority 1000
@@ -110,11 +115,12 @@ Each in en, ru and uk, with the same places (the test `every_message_has_three_t
 
 - Unit tests without the game (`src/claims/tests.rs`, `src/tests.rs`): an admin claim costs no claim blocks and has no
   smallest size; it refuses an overlap both ways; a player without trust has access in it, not container or build;
-  a trusted player keeps their level; an admin may do everything; a `lootr:` block is open in an admin claim and not
-  in a player's claim; water crosses between two admin claims and stops at a player's claim; `claims.json` with an
+  a trusted player keeps their level; an admin may do everything; a chest, a trapped chest, a barrel and a `lootr:` block are
+  open in an admin claim and not in a player's claim; a furnace and a sign stay closed in an admin claim; water crosses between two admin claims and stops at a player's claim; `claims.json` with an
   admin claim is saved and read back; the second `create` with the same corners changes nothing.
 - In game, on a local dedicated server (`../horizon-work/`), with Lootr: the console runs `adminclaim create`;
-  a non-operator opens a door, a gate, a button and a Lootr chest, and cannot break, place, open a vanilla chest,
+  a non-operator opens a door, a gate, a button, a Lootr chest and a vanilla chest and barrel, and cannot break,
+  place, open a furnace,
   edit a sign or hit a sheep; an operator builds; the stick and `/adminclaim list`; a restart keeps the claim; the
   console runs the same `create` again and nothing changes. Without the Spawn mod and without Lootr, Grief Protection
   starts and works as before.

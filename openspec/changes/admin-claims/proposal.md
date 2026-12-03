@@ -25,10 +25,11 @@ console command (`spawn-core/design.md`, D8).
 1. **An admin claim.** A claim whose owner is the server, not a player. Its owner UUID is 0 (design D1). It costs no
    claim blocks and has no smallest size. It cannot overlap another claim, as every claim.
 2. **Who may do what in an admin claim.** Every player has access trust there: doors, trapdoors, gates, buttons,
-   levers, pressure plates, beds, bells (the list of `src/kind.rs:6-23`). Every player may also open a Lootr
-   container there (a block of the namespace `lootr:`): each player gets their own loot from it, so nobody takes what
-   another player should get. Nothing else is allowed without trust: no building, no other chests, no animals, no
-   signs, no flower pots. Admins (operators of level 2 or more, `src/game/mod.rs:162-168`) may do everything, as in
+   levers, pressure plates, beds, bells (the list of `src/kind.rs:6-23`). Every player may also open the chests,
+   trapped chests and barrels there (`minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel`), and every
+   Lootr container (a block of the namespace `lootr:`). This follows the owner's answer 2 below. Nothing else is
+   allowed without trust: no building, no other containers (furnaces, hoppers, shulker boxes...), no animals, no
+   item frames, no signs, no flower pots. Admins (operators of level 2 or more, `src/game/mod.rs:162-168`) may do everything, as in
    every claim. An admin may still trust a player in an admin claim with the trust commands (they already allow an
    admin, `src/game/commands.rs:233-241`). Design D2.
 3. **A command for admins and the console** (design D3):
@@ -68,7 +69,9 @@ This is the contract for `spawn-core` (its design D8). Grief Protection does not
   in game. Open question 4.
 - No public trust level that an owner sets per claim (GriefPrevention's `/trust public`). The rule of an admin claim
   is fixed.
-- No change for player claims. A Lootr container in a player's claim still needs container trust.
+- No change for player claims. A chest or a Lootr container in a player's claim still needs container trust.
+- No refill of a vanilla chest. The first player may take everything from it; a self-refilling chest can come later
+  as its own change (the owner's answer 2).
 - No subclaims, no claim inside a claim.
 - No LitePerms permission. Admins are operators of level 2, as for the other admin commands (AGENTS.md, "Next" 1).
 - No protection of the spawn from monsters or PvP. The Spawn mod lights the plaza (`spawn-core/design.md`, D8).
@@ -98,10 +101,11 @@ This is the contract for `spawn-core` (its design D8). Grief Protection does not
 
 ## For the Spawn change
 
-- `spawn-core/design.md` D8 says "public trust level ... `container`". With open question 1 as recommended, it is
-  access trust plus Lootr containers. The command name and arguments stay as D8 says.
+- `spawn-core/design.md` D8 says "public trust level ... `container`". With the owner's answers 1 and 2, it is
+  access trust plus chests, trapped chests, barrels and Lootr containers. The command name and arguments stay as D8 says.
 - The scenario "A player uses the spawn" of `spawn-core/specs/spawn-protection/spec.md` (open a door or the starter
-  chest) holds with Lootr. Without Lootr, the door opens and the starter chest does not.
+  chest) holds with Lootr and without it (the owner's answer 2). Without Lootr, the starter chest is shared: the
+  first player can take its loot.
 
 ## Horizon changes
 
