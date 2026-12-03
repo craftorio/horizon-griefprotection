@@ -120,3 +120,11 @@ feedback; the Spawn mod reads it with `run_command_with_output` if it needs to. 
 - `src/lang.rs` and a new `src/lang/` messages file.
 - `README.md`, `AGENTS.md`, `Cargo.toml`, `horizon-mod.toml`.
 - The specs `claims`, `protection`, `claim-tool`.
+
+## The owner's answers (2026-12-04)
+
+1. Yes: access trust for everyone plus Lootr containers.
+2. **Yes, unlike the recommendation:** without Lootr, the containers in an admin claim open for everyone too. If the
+   first player takes everything, a self-refilling chest can come later as its own change.
+3. to 6. As recommended (no console remove, no shovel mode, `/trust` works, no largest size); the owner may change
+   them.
