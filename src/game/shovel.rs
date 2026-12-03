@@ -4,7 +4,7 @@
 use super::borders::{self, Look};
 use super::{admin, dimension_of, earned, name_of, tell, with};
 use crate::claims::index::{Limits, Refusal};
-use crate::claims::rectangle;
+use crate::claims::{SERVER, rectangle};
 use crate::lang::Key;
 use crate::tool::{Click, SHOVEL, STICK, shovel};
 use mod_api::ServerHost;
@@ -31,6 +31,10 @@ fn show_claim(host: &mut dyn ServerHost, player: u128, id: u64, near: i32, look:
         return;
     };
     borders::show(host, player, claim.min, claim.max, near, look);
+    if claim.is_admin() {
+        tell(host, player, Key::OwnedByServer, &[]);
+        return;
+    }
     let owner = name_of(host, claim.owner);
     tell(host, player, Key::OwnedBy, &[("owner", &owner)]);
 }
@@ -124,7 +128,8 @@ fn resize(host: &mut dyn ServerHost, player: u128, id: u64, a: [i32; 2], b: [i32
     let Some(owner) = with(|state| state.claims(host).get(id).map(|c| c.owner)) else {
         return;
     };
-    let limits = limits(host, owner);
+    let server = owner == SERVER;
+    let limits = if server { Limits::none() } else { limits(host, owner) };
     let done = with(|state| {
         let done = state.claims(host).resize(id, a, b, limits);
         if done.is_ok() {
@@ -136,6 +141,10 @@ fn resize(host: &mut dyn ServerHost, player: u128, id: u64, a: [i32; 2], b: [i32
         Ok(()) => {
             show_claim(host, player, id, near, Look::Claim);
             let area = with(|state| state.claims(host).get(id).map_or(0, |c| c.area()));
+            if server {
+                tell(host, player, Key::AdminResized, &[("area", &area)]);
+                return;
+            }
             let left = left(host, owner);
             tell(host, player, Key::Resized, &[("area", &area), ("left", &left)]);
         }
@@ -150,6 +159,10 @@ pub fn refused(host: &mut dyn ServerHost, player: u128, refusal: Refusal, near: 
             let other = with(|state| state.claims(host).get(other).cloned());
             if let Some(other) = other {
                 borders::show(host, player, other.min, other.max, near, Look::Refused);
+                if other.is_admin() {
+                    tell(host, player, Key::OverlapsServer, &[]);
+                    return;
+                }
                 let owner = name_of(host, other.owner);
                 tell(host, player, Key::Overlaps, &[("owner", &owner)]);
             }

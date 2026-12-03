@@ -16,13 +16,15 @@ No Rust file is longer than 400 lines (`scripts/max-lines.sh`, part of `make che
   game. `src/tests.rs` tests both.
 - `src/body.rs`: who may open a body of Knockout (`craftorio/horizon-knockout`), from the entity's tags and type,
   without the game. `src/tests.rs` tests it. The tag names are Knockout's (its `src/game/bodies.rs`).
-- `src/lang.rs`: the messages in en, ru and uk.
-- `src/kind.rs`: what a right click on a block is (access or container).
+- `src/lang.rs`: the languages and the colours of the messages; `src/lang/messages.rs`: the texts in en, ru and uk.
+- `src/kind.rs`: what a right click on a block is (access or container), and the containers that are open in an
+  admin claim.
+- Admin claims: a claim with the owner `claims::SERVER` (0). Tested in `src/claims/admin_tests.rs`.
 - `src/store.rs`: `claims.json` in the world's data folder (format version 2; reads 1).
 - `src/config.rs`: `grief_protection.toml`.
 - `src/game/`: the hooks' way to the rules. `mod.rs` (the state: claims, settings, each player's language, tool,
   borders), `protect.rs` (players in a claim), `outside.rs` (the hooks of `crate::outside`), `shovel.rs` (the
-  claim tool), `borders.rs` (`show_block`), `commands.rs`. `src/lib.rs`: the hooks only.
+  claim tool), `borders.rs` (`show_block`), `commands.rs`, `admin.rs` (`/adminclaim`). `src/lib.rs`: the hooks only.
 
 ## Next
 

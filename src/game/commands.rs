@@ -1,10 +1,10 @@
 //! The commands, as GriefPrevention has them: `/claim`, `/abandonclaim`, `/abandonallclaims`, the trust commands,
-//! `/trustlist`, `/claimslist` and `/adjustbonusclaimblocks`.
+//! `/trustlist`, `/claimslist` and `/adjustbonusclaimblocks`. `/adminclaim` is in `super::admin`.
 
 use super::shovel::{left, make};
 use super::{admin, dimension_of, earned, name_of, tell, text_for, with};
-use crate::claims::Trust;
 use crate::claims::rules::{Action, allowed};
+use crate::claims::{Claim, Trust};
 use crate::lang::{Key, Lang, button, say};
 use mod_api::{Command, CommandArgumentValue, CommandSource, Flow, RunModCommandEvent, ServerHost, Text};
 use std::fmt::Display;
@@ -23,6 +23,7 @@ pub fn usages() -> Vec<Command> {
     for name in TRUST.iter().map(|(name, _)| name) {
         usages.push(Command::new(&format!("{name} <player:player_name>")));
     }
+    usages.extend(super::admin::usages());
     usages
 }
 
@@ -37,10 +38,10 @@ const TRUST: &[(&str, Option<Trust>)] = &[
 
 /// Who runs a command: a player, or the console (and command blocks and functions).
 #[derive(Clone, Copy)]
-struct Runner(Option<u128>);
+pub struct Runner(pub Option<u128>);
 
 impl Runner {
-    fn say(self, host: &mut dyn ServerHost, key: Key, values: &[(&str, &dyn Display)]) {
+    pub fn say(self, host: &mut dyn ServerHost, key: Key, values: &[(&str, &dyn Display)]) {
         match self.0 {
             Some(player) => tell(host, player, key, values),
             None => {
@@ -75,6 +76,7 @@ pub fn run(host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flo
     match name.as_str() {
         "claimslist" => claims_list(host, runner, text("player")),
         "adjustbonusclaimblocks" => bonus(host, runner, text("player"), integer("amount").unwrap_or(0)),
+        "adminclaim" => super::admin::run(host, runner, event.command),
         _ => {
             let Runner(Some(player)) = runner else {
                 if !usages()
@@ -160,12 +162,17 @@ fn abandon(host: &mut dyn ServerHost, player: u128) {
         if owner != player && !is_admin {
             return None;
         }
-        claims.remove(id);
+        let claim = claims.remove(id);
         state.changed();
-        Some(owner)
+        claim
     });
     match removed {
-        Some(owner) => {
+        Some(claim) if claim.is_admin() => {
+            super::borders::hide(host, player);
+            super::admin::log_removed(host, player, &claim);
+            tell(host, player, Key::AdminRemoved, &[]);
+        }
+        Some(Claim { owner, .. }) => {
             super::borders::hide(host, player);
             let left = left(host, owner);
             tell(host, player, Key::Abandoned, &[("left", &left)]);
@@ -282,8 +289,12 @@ fn trust_list(host: &mut dyn ServerHost, player: u128) {
     let Some(claim) = with(|state| state.claims(host).get(id).cloned()) else {
         return;
     };
-    let owner = name_of(host, claim.owner);
-    tell(host, player, Key::TrustListHead, &[("owner", &owner)]);
+    if claim.is_admin() {
+        tell(host, player, Key::TrustListServer, &[]);
+    } else {
+        let owner = name_of(host, claim.owner);
+        tell(host, player, Key::TrustListHead, &[("owner", &owner)]);
+    }
     if claim.trusted.is_empty() {
         tell(host, player, Key::TrustListEmpty, &[]);
     }

@@ -4,17 +4,19 @@
 
 use super::{action_bar, admin, name_of, with};
 use crate::body::Open;
-use crate::claims::rules::{Action, allowed};
+use crate::claims::SERVER;
+use crate::claims::rules::{Action, allowed, click_action};
 use crate::lang::Key;
 use mod_api::{Flow, HostBlockStates, ServerHost};
 
 /// Whether `player` may not do `action` at `pos` in the dimension they are in; tells them so.
 pub fn refused(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], action: Action) -> bool {
-    refused_saying(host, player, pos, action, Key::NotTrusted)
+    refused_saying(host, player, pos, (action, false), Key::NotTrusted)
 }
 
-/// As [`refused`], with the message `key` (it has the place `{owner}`).
-fn refused_saying(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], action: Action, key: Key) -> bool {
+/// As [`refused`], with the message `key` (it has the place `{owner}`). `action.1`: the block is a container that
+/// is open to every player in an admin claim. A refusal in an admin claim says `ServerLand`.
+fn refused_saying(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], action: (Action, bool), key: Key) -> bool {
     let Some(dimension) = super::dimension_of(host, player) else {
         return false;
     };
@@ -22,13 +24,17 @@ fn refused_saying(host: &mut dyn ServerHost, player: u128, pos: [i32; 3], action
     let is_admin = admin(host, player);
     let owner = with(|state| {
         let claim = state.claims(host).at(dimension, pos[0], pos[2])?;
-        allowed(claim, player, action, is_admin)
+        allowed(claim, player, click_action(claim, action.0, action.1), is_admin)
             .err()
             .map(|refused| refused.owner)
     });
     let Some(owner) = owner else {
         return false;
     };
+    if owner == SERVER {
+        action_bar(host, player, Key::ServerLand, &[]);
+        return true;
+    }
     let name = name_of(host, owner);
     action_bar(host, player, key, &[("owner", &name)]);
     true
@@ -72,7 +78,10 @@ pub fn refuse_click(host: &mut dyn ServerHost, player: u128, pos: [i32; 3]) -> b
     let id = text.split('[').next().unwrap_or(&text).to_owned();
     let has_contents = host.block_states().has_block_entity(state) == Some(true);
     match crate::kind::click(&id, has_contents) {
-        Some(action) => refused(host, player, pos, action),
+        Some(action) => {
+            let public = crate::kind::public_container(&id);
+            refused_saying(host, player, pos, (action, public), Key::NotTrusted)
+        }
         None => false,
     }
 }
@@ -112,7 +121,7 @@ pub fn refuse_use(host: &mut dyn ServerHost, player: u128, entity: i32, kind: &s
     } else {
         Key::NotTrusted
     };
-    refused_saying(host, player, pos, Action::Container, key)
+    refused_saying(host, player, pos, (Action::Container, false), key)
 }
 
 /// `bucket_empty`, `fill_bucket`, `block_ignite` by a player, `farmland_trample` by a player: build trust.

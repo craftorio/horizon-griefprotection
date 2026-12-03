@@ -157,3 +157,21 @@ fn an_admin_claim_is_saved_and_read_back_as_version_2() {
     assert_eq!(read.list(), claims.list());
     assert!(read.get(spawn).unwrap().is_admin());
 }
+
+#[test]
+fn a_second_create_with_the_same_corners_changes_nothing() {
+    use crate::game::admin::{Made, make};
+    let (mut claims, spawn, alex) = claims();
+    assert_eq!(make(&mut claims, WORLD, [31, 31], [-32, -32]), Made::There(spawn));
+    let before = claims.list();
+    assert_eq!(make(&mut claims, WORLD, [-32, -32], [31, 31]), Made::There(spawn));
+    assert_eq!(claims.list(), before);
+    let Made::Overlaps(other) = make(&mut claims, WORLD, [45, 5], [60, 60]) else {
+        panic!("an overlap with Alex's claim");
+    };
+    assert_eq!(other.id, alex);
+    let Made::New(new) = make(&mut claims, "minecraft:the_nether", [-5, -5], [5, 5]) else {
+        panic!("a new admin claim");
+    };
+    assert!(new.is_admin() && claims.get(new.id).is_some());
+}

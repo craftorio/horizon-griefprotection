@@ -27,6 +27,29 @@ The owner trusts other players, each at a level. Each level allows what the leve
 An admin (an operator of level 2 or more; later the LitePerms permission `griefprotection.admin`) can do
 everything in every claim. Monsters and players can be hit everywhere.
 
+## Admin claims
+
+An admin claim is land of the server, for example the spawn. Its owner is the server, not a player (in
+`claims.json` it is a claim with the owner 0). It costs no claim blocks and has no smallest or largest size. It
+does not overlap another claim.
+
+- Every player has access trust in it: doors, gates, buttons and the other blocks of the access level.
+- Every player can also open the chests, trapped chests and barrels in it, and every Lootr container (a block
+  `lootr:...`; with Lootr each player gets their own loot). Without Lootr a chest is shared: the first player can
+  take what is in it.
+- Nothing else without trust: no building, no other containers (furnaces, hoppers, shulker boxes, ender
+  chests...), no signs, flower pots, item frames, armor stands or animals. The refusal says that the land belongs to
+  the server.
+- Admins do everything. An admin can trust a player in an admin claim with the trust commands, as in any claim.
+- `/adminclaim create <x1> <z1> <x2> <z2> [dimension]` makes it (`~` works for a player). Without a dimension: the
+  dimension where the command runs (the overworld for the console). If an admin claim with exactly these corners is
+  there, nothing changes, so a second run is safe. The result goes to the server log.
+- An admin resizes it with the golden shovel (no claim blocks), and removes it with `/abandonclaim` while they stand
+  in it.
+
+The Craftorio Spawn mod runs `adminclaim create` from the console when it builds the spawn. Grief Protection does
+not need the Spawn mod or Lootr.
+
 ## Bodies of Knockout
 
 [Knockout](https://github.com/craftorio/horizon-knockout) leaves a body with the items of a player who dies. A body
@@ -78,6 +101,8 @@ button to click.
 | `/claimslist` | players | your claims and claim blocks (earned, bonus, used, left) |
 | `/claimslist <player>` | admins, the console | the same for another player |
 | `/adjustbonusclaimblocks <player> <amount>` | admins, the console | adds bonus claim blocks (the amount can be negative) |
+| `/adminclaim create <x1> <z1> <x2> <z2> [dimension]` | admins, the console | makes an admin claim (see "Admin claims") |
+| `/adminclaim list` | admins, the console | every admin claim: its id, dimension, corners and area |
 
 Only the owner (or an admin) can give manager trust. A player name works for players who are not online, if they
 were on the server once.

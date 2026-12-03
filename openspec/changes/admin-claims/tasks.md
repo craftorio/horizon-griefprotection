@@ -19,9 +19,9 @@
 
 ## 2. Messages
 
-- [ ] 2.1 Move the `messages!` table from `src/lang.rs` to `src/lang/messages.rs`. Check: `make check` (the line
+- [x] 2.1 Move the `messages!` table from `src/lang.rs` to `src/lang/messages.rs`. Check: `make check` (the line
   limit and the tests of `lang`).
-- [ ] 2.2 The keys of design D5 in en, ru and uk; their kinds (refusal, done, info). Check: the test
+- [x] 2.2 The keys of design D5 in en, ru and uk; their kinds (refusal, done, info). Check: the test
   `every_message_has_three_texts_with_the_same_places`.
 
 ## 3. The game
@@ -38,9 +38,9 @@
 
 ## 4. Docs, version, checks
 
-- [ ] 4.1 `README.md` (admin claims, the command table, what players may do there) and `AGENTS.md` (the layout:
+- [x] 4.1 `README.md` (admin claims, the command table, what players may do there) and `AGENTS.md` (the layout:
   `src/game/admin.rs`, `src/lang/messages.rs`). The version 0.4.0 in `Cargo.toml` and `horizon-mod.toml`.
-- [ ] 4.2 `make check` (line limit, fmt, clippy `-D warnings`, tests). `openspec validate --strict`.
+- [x] 4.2 `make check` (line limit, fmt, clippy `-D warnings`, tests). `openspec validate --strict`.
 - [ ] 4.3 In game, on a local dedicated server in `../horizon-work/` with Lootr, the WebAssembly build of this mod
   (craftorio-launcher's `make horizon-mods`): the console runs `adminclaim create -32 -32 31 31`; in it, a
   non-operator opens a door, a gate, a button, a Lootr chest, a vanilla chest and a barrel; cannot break, place,

@@ -2,6 +2,7 @@
 //! first time, and saved when they change), the settings, and what the mod knows of each player (their language,
 //! their claim tool, the borders they see).
 
+pub mod admin;
 mod borders;
 pub mod commands;
 pub mod outside;
