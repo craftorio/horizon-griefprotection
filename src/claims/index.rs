@@ -41,6 +41,17 @@ pub struct Limits {
     pub min_area: i64,
 }
 
+impl Limits {
+    /// The limits of an admin claim: no smallest size, and no claim blocks.
+    pub fn none() -> Limits {
+        Limits {
+            earned: i64::MAX,
+            min_width: 0,
+            min_area: 0,
+        }
+    }
+}
+
 impl Claims {
     pub fn from_saved(list: Vec<Claim>, bonus: BTreeMap<u128, i64>) -> Self {
         let mut claims = Claims {
@@ -116,6 +127,20 @@ impl Claims {
         self.claims.get_mut(&id)
     }
 
+    /// The admin claims, in the order they were made.
+    pub fn admin_claims(&self) -> Vec<&Claim> {
+        self.claims.values().filter(|c| c.is_admin()).collect()
+    }
+
+    /// The admin claim of `dimension` with exactly the corners `a` and `b` (any two opposite corners).
+    pub fn admin_claim_at(&self, dimension: &str, a: [i32; 2], b: [i32; 2]) -> Option<&Claim> {
+        let min = [a[0].min(b[0]), a[1].min(b[1])];
+        let max = [a[0].max(b[0]), a[1].max(b[1])];
+        self.claims
+            .values()
+            .find(|c| c.is_admin() && c.dimension == dimension && c.min == min && c.max == max)
+    }
+
     /// The claims of `owner`, in the order they were made.
     pub fn of_owner(&self, owner: u128) -> Vec<&Claim> {
         self.claims.values().filter(|c| c.owner == owner).collect()
@@ -146,8 +171,11 @@ impl Claims {
             });
         }
         let old = except.and_then(|id| self.claims.get(&id)).map_or(0, Claim::area);
-        let left = limits.earned - self.used_by(claim.owner) + old;
-        if claim.area() > left {
+        let left = limits
+            .earned
+            .saturating_sub(self.used_by(claim.owner))
+            .saturating_add(old);
+        if !claim.is_admin() && claim.area() > left {
             return Err(Refusal::NotEnoughBlocks {
                 needed: claim.area(),
                 left,
@@ -160,18 +188,31 @@ impl Claims {
     }
 
     /// Adds `claim` when it overlaps no other, is large enough, and its owner has the claim blocks for it.
-    pub fn add(&mut self, mut claim: Claim, earned: i64, min_width: i32, min_area: i64) -> Result<u64, Refusal> {
+    pub fn add(&mut self, claim: Claim, earned: i64, min_width: i32, min_area: i64) -> Result<u64, Refusal> {
         let limits = Limits {
             earned,
             min_width,
             min_area,
         };
         self.check(&claim, limits, None)?;
+        Ok(self.put(claim))
+    }
+
+    /// Adds `claim` as an admin claim (its owner becomes [`super::SERVER`]) when it overlaps no other claim. It
+    /// costs no claim blocks and has no smallest size.
+    pub fn add_admin(&mut self, mut claim: Claim) -> Result<u64, Refusal> {
+        claim.owner = super::SERVER;
+        self.check(&claim, Limits::none(), None)?;
+        Ok(self.put(claim))
+    }
+
+    /// Gives `claim` the next id and adds it, with no checks.
+    fn put(&mut self, mut claim: Claim) -> u64 {
         claim.id = self.next_id();
         self.next = claim.id + 1;
         let id = claim.id;
         self.insert(claim);
-        Ok(id)
+        id
     }
 
     /// Gives claim `id` the corners `a` and `b`, with the checks of a new claim. Its old area counts as free.

@@ -1,6 +1,11 @@
 //! Claims: land a player owns, as GriefPrevention has it. A claim is a rectangle of columns in one dimension,
 //! from the bottom of the world to the top. Its owner trusts other players by name, at a level each.
+//!
+//! An admin claim is land of the server: its owner is [`SERVER`]. It costs no claim blocks, and every player has
+//! access trust in it.
 
+#[cfg(test)]
+mod admin_tests;
 pub mod blocks;
 pub mod index;
 pub mod rules;
@@ -11,6 +16,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// How much a player is trusted in a claim. Each level allows what the levels below allow.
+/// The owner of an admin claim. A player's UUID is never 0 (version 3 or 4).
+pub const SERVER: u128 = 0;
+
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Trust {
@@ -67,12 +75,20 @@ impl Claim {
             && other.min[1] <= self.max[1]
     }
 
-    /// The level `player` has here: the owner manages everything.
+    /// Whether the server owns this claim.
+    pub fn is_admin(&self) -> bool {
+        self.owner == SERVER
+    }
+
+    /// The level `player` has here: the owner manages everything. In an admin claim, a player with no trust there
+    /// has access trust.
     pub fn trust_of(&self, player: u128) -> Option<Trust> {
-        if player == self.owner {
+        if player == self.owner && !self.is_admin() {
             Some(Trust::Manager)
+        } else if let Some(trust) = self.trusted.get(&player) {
+            Some(*trust)
         } else {
-            self.trusted.get(&player).copied()
+            self.is_admin().then_some(Trust::Access)
         }
     }
 }

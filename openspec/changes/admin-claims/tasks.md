@@ -1,20 +1,20 @@
 ## 1. The rules (no game)
 
-- [ ] 1.1 `src/claims/mod.rs`: `SERVER: u128 = 0` and `Claim::is_admin()`. `trust_of`: in an admin claim, a player
+- [x] 1.1 `src/claims/mod.rs`: `SERVER: u128 = 0` and `Claim::is_admin()`. `trust_of`: in an admin claim, a player
   with no trust there has `Trust::Access`. Check: a test in `src/claims/tests.rs` (no trust: access, not container or
   build; a trusted player keeps their level).
-- [ ] 1.2 `src/claims/index.rs`: `Limits::none()` and `Claims::add_admin` (overlap check only). Check: tests (no
+- [x] 1.2 `src/claims/index.rs`: `Limits::none()` and `Claims::add_admin` (overlap check only). Check: tests (no
   claim blocks, one column is allowed, an overlap is refused both ways; `of_owner` and `used_by` of a player do not
   see an admin claim).
-- [ ] 1.3 `src/claims/index.rs`: find the admin claim of a dimension with exact corners (for "already there").
+- [x] 1.3 `src/claims/index.rs`: find the admin claim of a dimension with exact corners (for "already there").
   Check: a test.
-- [ ] 1.4 `src/kind.rs`: `public_container(id)` (`minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel`,
+- [x] 1.4 `src/kind.rs`: `public_container(id)` (`minecraft:chest`, `minecraft:trapped_chest`, `minecraft:barrel`,
   the namespace `lootr:`). `src/claims/rules.rs`: the action of a click after the admin-claim rule (a public
   container in an admin claim needs access). Check: tests (a chest, a barrel and a Lootr chest open in an admin
   claim and closed in a player's claim; a furnace, a sign and a flower pot closed in both).
-- [ ] 1.5 `src/outside.rs` needs no change. Check: a test that water crosses between two admin claims and stops between
+- [x] 1.5 `src/outside.rs` needs no change. Check: a test that water crosses between two admin claims and stops between
   an admin claim and a player's claim.
-- [ ] 1.6 `src/store.rs` needs no change. Check: a test that a file with an admin claim is saved and read back as
+- [x] 1.6 `src/store.rs` needs no change. Check: a test that a file with an admin claim is saved and read back as
   version 2.
 
 ## 2. Messages

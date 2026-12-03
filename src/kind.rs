@@ -25,6 +25,15 @@ const ACCESS_IDS: &[&str] = &[
 /// owner's.
 const CONTAINER_IDS: &[&str] = &["minecraft:composter", "minecraft:flower_pot", "minecraft:cake"];
 
+/// Containers that every player may open in an admin claim (the owner, 2026-12-04). Every block of Lootr
+/// (`lootr:`) is one too: with Lootr, each player gets their own loot from it.
+const PUBLIC_IDS: &[&str] = &["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel"];
+
+/// Whether block `id` is a container that every player may open in an admin claim.
+pub fn public_container(id: &str) -> bool {
+    PUBLIC_IDS.contains(&id) || id.starts_with("lootr:")
+}
+
 /// The action a right click on block `id` is; `has_contents`: it has a block entity.
 pub fn click(id: &str, has_contents: bool) -> Option<Action> {
     if ACCESS.iter().any(|end| id.ends_with(end)) || ACCESS_IDS.contains(&id) {

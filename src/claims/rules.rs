@@ -33,6 +33,16 @@ pub struct Refused {
     pub owner: u128,
 }
 
+/// The action a click on a block is in `claim`: in an admin claim, a container click on a public container
+/// (`public`, see `crate::kind::public_container`) needs only access.
+pub fn click_action(claim: &Claim, action: Action, public: bool) -> Action {
+    if claim.is_admin() && action == Action::Container && public {
+        Action::Access
+    } else {
+        action
+    }
+}
+
 /// Whether `player` may do `action` in `claim`. An admin (the permission `griefprotection.admin`, or an
 /// operator) may do everything everywhere.
 pub fn allowed(claim: &Claim, player: u128, action: Action, admin: bool) -> Result<(), Refused> {
