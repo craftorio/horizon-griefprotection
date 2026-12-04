@@ -41,8 +41,17 @@ pub fn punch_container(id: &str) -> bool {
     id.starts_with("craftorio_barrels:")
 }
 
+/// Whether every player may use block `id` in a claim, as a crafting table: an idol of Craftorio Idols. Idols itself
+/// decides who takes the emeralds out (`/adminclaim owner`).
+fn free_to_use(id: &str) -> bool {
+    id.starts_with("craftorio_idols:")
+}
+
 /// The action a right click on block `id` is; `has_contents`: it has a block entity.
 pub fn click(id: &str, has_contents: bool) -> Option<Action> {
+    if free_to_use(id) {
+        return None;
+    }
     if ACCESS.iter().any(|end| id.ends_with(end)) || ACCESS_IDS.contains(&id) {
         return Some(Action::Access);
     }

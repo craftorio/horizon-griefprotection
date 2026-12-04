@@ -183,3 +183,25 @@ fn a_punch_takes_items_only_from_a_barrel_of_craftorio_barrels() {
     assert!(!punch_container("minecraft:barrel"));
     assert!(!punch_container("minecraft:chest"));
 }
+
+#[test]
+fn every_player_uses_an_idol() {
+    use crate::claims::rules::Action;
+    for id in ["craftorio_idols:idol", "craftorio_idols:global_idol"] {
+        assert_eq!(click(id, true), None, "{id}");
+    }
+    assert_eq!(click("minecraft:chest", true), Some(Action::Container));
+}
+
+#[test]
+fn other_mods_read_who_owns_the_land() {
+    use crate::game::admin::owner_line;
+    let claim = |owner| rectangle(1, owner, "minecraft:overworld", [0, 0], [9, 9], 0);
+    assert_eq!(owner_line(None), "claim owner: none");
+    assert_eq!(owner_line(Some(&claim(SERVER))), "claim owner: server");
+    let steve = claim(0xdd82_3a0c_b94a_369f_acd6_ddd2_87e3_180e);
+    assert_eq!(
+        owner_line(Some(&steve)),
+        "claim owner: dd823a0c-b94a-369f-acd6-ddd287e3180e"
+    );
+}

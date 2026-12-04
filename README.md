@@ -52,6 +52,11 @@ does not overlap another claim.
 The Craftorio Spawn mod runs `adminclaim create` from the console when it builds the spawn. Grief Protection does
 not need the Spawn mod or Lootr.
 
+## Idols of Craftorio Idols
+
+Every player may use an idol (a block `craftorio_idols:...`) in a claim, with no trust. Breaking it needs build trust.
+Craftorio Idols asks `/adminclaim owner` who may take the emeralds out of an idol. Neither mod needs the other.
+
 ## Bodies of Knockout
 
 [Knockout](https://github.com/craftorio/horizon-knockout) leaves a body with the items of a player who dies. A body
@@ -105,6 +110,7 @@ button to click.
 | `/adjustbonusclaimblocks <player> <amount>` | admins, the console | adds bonus claim blocks (the amount can be negative) |
 | `/adminclaim create <x1> <z1> <x2> <z2> [dimension]` | admins, the console | makes an admin claim (see "Admin claims") |
 | `/adminclaim list` | admins, the console | every admin claim: its id, dimension, corners and area |
+| `/adminclaim owner <x> <z> [dimension]` | admins, the console | whose land it is, for other mods: `claim owner: none`, `server` or a UUID |
 
 Only the owner (or an admin) can give manager trust. A player name works for players who are not online, if they
 were on the server once.

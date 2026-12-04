@@ -6,7 +6,7 @@ use super::{log, name_of, with};
 use crate::claims::index::Refusal;
 use crate::claims::{Claim, SERVER, rectangle};
 use crate::lang::{Key, Lang, say};
-use mod_api::{Command, CommandArgumentValue, CommandInvocation, ConsoleLevel, DimensionKey, ServerHost};
+use mod_api::{Command, CommandArgumentValue, CommandInvocation, ConsoleLevel, DimensionKey, ServerHost, Text};
 use std::fmt::Display;
 
 /// The usages of `/adminclaim`: permission level 2, as `/adjustbonusclaimblocks`.
@@ -17,7 +17,22 @@ pub fn usages() -> Vec<Command> {
             2,
         ),
         Command::op("adminclaim list", 2),
+        Command::op("adminclaim owner <at:column_pos> [dimension:dimension]", 2),
     ]
+}
+
+/// The answer of `/adminclaim owner`, for other mods: the same line for every player and the console.
+pub fn owner_line(claim: Option<&Claim>) -> String {
+    let owner = match claim {
+        None => "none".to_owned(),
+        Some(claim) if claim.is_admin() => "server".to_owned(),
+        Some(claim) => {
+            let hex = format!("{:032x}", claim.owner);
+            let parts = [&hex[..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..]];
+            parts.join("-")
+        }
+    };
+    format!("claim owner: {owner}")
 }
 
 /// What `create` did.
@@ -31,7 +46,7 @@ pub enum Made {
     Overlaps(Claim),
 }
 
-/// Runs `/adminclaim create` or `/adminclaim list`.
+/// Runs `/adminclaim create`, `/adminclaim list` or `/adminclaim owner`.
 pub fn run(host: &mut dyn ServerHost, runner: Runner, command: &CommandInvocation) {
     let column = |name: &str| match command.argument(name) {
         Some(CommandArgumentValue::ColumnPos(pos)) => Some(*pos),
@@ -50,6 +65,12 @@ pub fn run(host: &mut dyn ServerHost, runner: Runner, command: &CommandInvocatio
             create(host, runner, &dimension, from, to);
         }
         Some("list") => list(host, runner),
+        Some("owner") => {
+            let Some([x, z]) = column("at") else { return };
+            let dimension = dimension_name(host, dimension);
+            let line = with(|state| owner_line(state.claims(host).at(&dimension, x, z)));
+            let _ = host.commands().feedback(Text::literal(line));
+        }
         _ => {}
     }
 }
