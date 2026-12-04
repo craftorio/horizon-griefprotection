@@ -86,6 +86,28 @@ pub fn refuse_click(host: &mut dyn ServerHost, player: u128, pos: [i32; 3]) -> b
     }
 }
 
+/// `left_click_block`: whether the punch of the acting player on the block `state` at `pos` takes items out of a
+/// container they may not open (a Craftorio Barrels barrel). In an admin claim every player may open it.
+pub fn refuse_punch(
+    host: &mut dyn ServerHost,
+    pos: [i32; 3],
+    state: mod_api::BlockState,
+    cancelled: &mut bool,
+) -> Flow {
+    let Some(text) = host.block_state_string(state) else {
+        return Flow::Continue;
+    };
+    let id = text.split('[').next().unwrap_or(&text);
+    if !crate::kind::punch_container(id) {
+        return Flow::Continue;
+    }
+    let Some(player) = acting(host) else {
+        return Flow::Continue;
+    };
+    let refused = refused_saying(host, player, pos, (Action::Container, true), Key::NotTrusted);
+    cancel(refused, cancelled)
+}
+
 /// `attack_entity`: the acting player hits an entity of `kind` at `pos`. Monsters and players may be hit anywhere.
 pub fn refuse_hit(host: &mut dyn ServerHost, kind: &str, pos: [f64; 3], cancelled: &mut bool) -> Flow {
     if kind == "minecraft:player" || host.entity_type_is_enemy(kind) {

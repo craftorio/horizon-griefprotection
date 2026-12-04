@@ -20,7 +20,7 @@ The owner trusts other players, each at a level. Each level allows what the leve
 | Level | Allows | Command |
 |---|---|---|
 | Access | doors, trapdoors, gates, buttons, levers, pressure plates, repeaters, redstone wire, beds, bells, note blocks, jukeboxes | `/accesstrust <player>` |
-| Container | chests and every block that holds something (also composters, flower pots, cakes), animals, villagers, item frames, armor stands | `/containertrust <player>` |
+| Container | chests and every block that holds something (also composters, flower pots, cakes; a punch on a Craftorio Barrels barrel, which takes items out of it), animals, villagers, item frames, armor stands | `/containertrust <player>` |
 | Build | breaking and placing blocks, buckets, fire | `/trust <player>` |
 | Manager | trusting and untrusting other players | `/permissiontrust <player>` |
 
@@ -37,6 +37,8 @@ does not overlap another claim.
 - Every player can also open the chests, trapped chests and barrels in it, and every Lootr container (a block
   `lootr:...`; with Lootr each player gets their own loot). Without Lootr a chest is shared: the first player can
   take what is in it.
+- Every player may also punch a Craftorio Barrels barrel (`craftorio_barrels:...`) there to take items, as they open
+  a chest.
 - Nothing else without trust: no building, no other containers (furnaces, hoppers, shulker boxes, ender
   chests...), no signs, flower pots, item frames, armor stands or animals. The refusal says that the land belongs to
   the server.

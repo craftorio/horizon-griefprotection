@@ -22,9 +22,9 @@ use mod_api::{
     AttackEntityEvent, BlockBurnEvent, BlockIgniteEvent, BlockSpreadEvent, BreakBlockEvent, BucketEmptyEvent,
     ClientInformationUpdatedEvent, Config, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent, DispenserActsEvent,
     EntityInteractEvent, EntityInteractSpecificEvent, EntityMobGriefingEvent, EntityPlaceEvent, ExplosionDetonateEvent,
-    FarmlandTrampleEvent, FillBucketEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, LevelHost,
-    PistonPreEvent, PlayerChangedDimensionEvent, PlayerLoggedOutEvent, RegisterCommandsEvent, RegisterConfigsEvent,
-    RightClickBlockEvent, RunModCommandEvent, ServerHost, ServerTickEvent, ServerTickPhase,
+    FarmlandTrampleEvent, FillBucketEvent, Flow, Hand, Hooks, Host, HostSide, InteractionResult, LeftClickBlockEvent,
+    LevelHost, PistonPreEvent, PlayerChangedDimensionEvent, PlayerLoggedOutEvent, RegisterCommandsEvent,
+    RegisterConfigsEvent, RightClickBlockEvent, RunModCommandEvent, ServerHost, ServerTickEvent, ServerTickPhase,
 };
 
 pub const NAMESPACE: &str = "grief_protection";
@@ -125,6 +125,13 @@ impl Hooks for Mod {
         *event.cancellation_result = InteractionResult::Fail;
         event.cancelled = true;
         Flow::Cancel
+    }
+
+    /// A punch on a container that gives items (a Craftorio Barrels barrel) is a container access. It runs before
+    /// the barrels' own hook, which does not hear a cancelled event.
+    #[listener(priority = FIRST)]
+    fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow {
+        protect::refuse_punch(host, event.pos, event.state, &mut event.cancelled)
     }
 
     #[listener(priority = FIRST)]

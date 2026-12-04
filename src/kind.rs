@@ -31,7 +31,14 @@ const PUBLIC_IDS: &[&str] = &["minecraft:chest", "minecraft:trapped_chest", "min
 
 /// Whether block `id` is a container that every player may open in an admin claim.
 pub fn public_container(id: &str) -> bool {
-    PUBLIC_IDS.contains(&id) || id.starts_with("lootr:")
+    PUBLIC_IDS.contains(&id) || id.starts_with("lootr:") || punch_container(id)
+}
+
+/// Whether a left click on block `id` can take items out of it: a Craftorio Barrels barrel takes items when a
+/// player punches its front. Such a punch counts as opening a container. (Horizon has no tag lookup for a wasm mod
+/// yet, so this is the namespace, as for Lootr.)
+pub fn punch_container(id: &str) -> bool {
+    id.starts_with("craftorio_barrels:")
 }
 
 /// The action a right click on block `id` is; `has_contents`: it has a block entity.

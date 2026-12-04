@@ -3,7 +3,7 @@
 use super::index::{Claims, Limits, Refusal};
 use super::rules::{Action, allowed, click_action};
 use super::{SERVER, Trust, rectangle};
-use crate::kind::{click, public_container};
+use crate::kind::{click, public_container, punch_container};
 use crate::outside::may_cross;
 
 const ALEX: u128 = 1;
@@ -116,6 +116,7 @@ fn chests_barrels_and_lootr_containers_open_only_in_an_admin_claim() {
         "minecraft:barrel",
         "lootr:lootr_chest",
         "lootr:lootr_shulker",
+        "craftorio_barrels:iron_barrel",
     ] {
         assert!(may_open(spawn, id, true), "{id} in an admin claim");
         assert!(!may_open(alex, id, true), "{id} in a player's claim");
@@ -174,4 +175,11 @@ fn a_second_create_with_the_same_corners_changes_nothing() {
         panic!("a new admin claim");
     };
     assert!(new.is_admin() && claims.get(new.id).is_some());
+}
+
+#[test]
+fn a_punch_takes_items_only_from_a_barrel_of_craftorio_barrels() {
+    assert!(punch_container("craftorio_barrels:diamond_barrel"));
+    assert!(!punch_container("minecraft:barrel"));
+    assert!(!punch_container("minecraft:chest"));
 }
