@@ -152,5 +152,5 @@ You need a checkout of `craftorio/horizon` next to this one, as `../horizon`. `m
 
 ## License
 
-GPL-3.0-only, see [LICENSE](LICENSE). A mod that uses this mod's code must also be GPL. Grief Protection is new code written in Rust. It does not use the code of
+LGPL-3.0-or-later, see [LICENSE](LICENSE). A mod that uses this mod's code must stay under the LGPL. Grief Protection is new code written in Rust. It does not use the code of
 GriefPrevention.
