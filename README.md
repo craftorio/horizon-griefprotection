@@ -9,6 +9,17 @@ It is a server mod: players do not need it. Its messages are in English, Russian
 the language of their game (English for other languages). A refused `show_block` (the borders) is written to the
 server's log.
 
+## Install
+
+Grief Protection is one WebAssembly file, `grief_protection.hmod`, from the GitHub releases. It is a server mod:
+put it into `horizon-mods/` of the server folder (or of the game folder for single player and a LAN host) and add
+the line `mod.grief_protection:true` to `horizon-mods.txt` there. Players do not need it.
+
+**Which Horizon.** Each GitHub release is built for one commit of upstream Horizon
+([horizon-rust/horizon](https://gitlab.com/horizon-rust/horizon), branch `main`). The release notes name the commit
+and its date: "Built for Horizon 7fc2a3d3f2b (upstream main, 2026-12-09)". A newer Horizon may refuse the file; then
+take a newer release, or build the mod yourself (below).
+
 ## Claims
 
 A claim is a rectangle of whole columns in one dimension, from the bottom of the world to the top. Claims do
@@ -146,9 +157,11 @@ Limits of the Horizon hooks:
 
 ## Build
 
-You need a checkout of `craftorio/horizon` next to this one, as `../horizon`. `make hooks` once, then
-`make check`. A release is a tag `v<version>` (the version in `horizon-mod.toml`): the release workflow builds
-`grief_protection.hmod` and attaches it to the release.
+You need a Horizon checkout next to this one, as `../horizon`. `scripts/ci-sources.sh` fetches upstream Horizon
+there at the commit in `HORIZON_UPSTREAM_COMMIT`, as the release workflow does. `make hooks` once, then
+`make check`; `make wasm OUT=<folder>` builds `grief_protection.hmod`. A release is a tag `v<version>` (the version
+in `horizon-mod.toml`): the release workflow builds `grief_protection.hmod` against upstream Horizon and attaches it
+to the release. `HORIZON_COMMIT` is Craftorio's own Horizon build, which its server uses.
 
 ## License
 

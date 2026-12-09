@@ -36,6 +36,9 @@ No Rust file is longer than 400 lines (`scripts/max-lines.sh`, part of `make che
 As for `craftorio/horizon-carry`: the mod API is `../horizon/crates/horizon-mod-api`, the WebAssembly build is
 made inside a Horizon checkout (`.github/workflows/release.yml`, or craftorio-launcher's `make horizon-mods`), and
 a release is a tag `v<version>`. The package holds only `Cargo.toml`, `horizon-mod.toml` and `src/`.
+The release is built against plain upstream Horizon at `HORIZON_UPSTREAM_COMMIT` (`scripts/ci-sources.sh`; the
+workflow is the same as in the other wasm mods): the releases are for the community, and upstream refuses a package
+that calls our fork's own functions (the owner, 2026-12-10). `HORIZON_COMMIT` stays the pin of our fork.
 
 ## Rules
 
