@@ -16,7 +16,7 @@ put it into `horizon-mods/` of the server folder (or of the game folder for sing
 the line `mod.grief_protection:true` to `horizon-mods.txt` there. Players do not need it.
 
 **Which Horizon.** Each GitHub release is built for one commit of upstream Horizon
-([horizon-rust/horizon](https://gitlab.com/horizon-rust/horizon), branch `main`). The release notes name the commit
+([horizon-rust/horizon](https://github.com/horizon-rust/horizon), branch `main`). The release notes name the commit
 and its date: "Built for Horizon 7fc2a3d3f2b (upstream main, 2026-12-09)". A newer Horizon may refuse the file; then
 take a newer release, or build the mod yourself (below).
 
